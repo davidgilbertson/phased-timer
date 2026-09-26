@@ -8,9 +8,9 @@ export function TimerValuesList({oldTimer, newTimer}) {
       ].map(({label, key}) => (
         <div className="row" key={key}>
           <div className="label">{label}</div>
-          <div className="value old">{oldTimer[key]}</div>
+          <div className="value old">{key === "reps" && oldTimer[key] === 0 ? "∞" : oldTimer[key]}</div>
           <div className="arrow">→</div>
-          <div className="value new">{newTimer[key]}</div>
+          <div className="value new">{key === "reps" && newTimer[key] === 0 ? "∞" : newTimer[key]}</div>
         </div>
       ))}
     </div>

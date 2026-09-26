@@ -57,6 +57,26 @@
         text-transform: uppercase;
       }
 
+      .value-wrap {
+        display: grid;
+        place-items: center;
+
+        & > * {
+          grid-area: 1 / 1;
+        }
+
+        .infinity-symbol {
+          pointer-events: none;
+          color: var(--text);
+          font-size: 31px;
+          line-height: 1;
+        }
+
+        &:focus-within .infinity-symbol {
+          display: none;
+        }
+      }
+
       input {
         width: 3ch;
         padding: 0;
@@ -70,6 +90,10 @@
         letter-spacing: -0.05em;
         text-align: center;
         font-variant-numeric: tabular-nums;
+
+        &.infinite-value:not(:focus) {
+          color: transparent;
+        }
 
         &::-webkit-outer-spin-button,
         &::-webkit-inner-spin-button {

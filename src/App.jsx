@@ -26,11 +26,11 @@ function getRepsProgress({timer, phase, count, left}) {
 
   if (phase === "hold") {
     const elapsed = ((count - 1) * (holdDuration + restDuration)) + (holdDuration - left);
-    return Math.max(0, 1 - (elapsed / totalDuration));
+    return Math.max(0, Math.min(1, 1 - (elapsed / totalDuration)));
   }
 
   const elapsed = (count * holdDuration) + ((count - 1) * restDuration) + (restDuration - left);
-  return Math.max(0, 1 - (elapsed / totalDuration));
+  return Math.max(0, Math.min(1, 1 - (elapsed / totalDuration)));
 }
 
 export function App() {
@@ -57,6 +57,7 @@ export function App() {
   const animationFrameRef = useRef(null);
   const runningRef = useRef(running);
   const phaseRef = useRef(phase);
+  const phaseDurationRef = useRef(0);
   const countRef = useRef(count);
   const timerRef = useRef(timer);
   const countdownRef = useRef(countdown);
@@ -79,7 +80,6 @@ export function App() {
       };
     }
 
-    const holdDuration = timer.hold * 1000;
     const restDuration = timer.rest * 1000;
     const left = Math.max(0, switchDeadline - now);
     const completedRounds = phase === "rest" ? count : Math.max(0, count - 1);
@@ -87,10 +87,10 @@ export function App() {
     return {
       holdValue: phase === "hold" ? Math.ceil(left / 1000) : timer.hold,
       restValue: phase === "rest" ? Math.ceil(left / 1000) : timer.rest,
-      repsValue: timer.reps - completedRounds,
-      holdProgress: phase === "hold" ? left / holdDuration : 0,
+      repsValue: timer.reps === 0 ? 0 : timer.reps - completedRounds,
+      holdProgress: phase === "hold" ? left / phaseDurationRef.current : 0,
       restProgress: phase === "rest" ? left / restDuration : 1,
-      repsProgress: getRepsProgress({timer, phase, count, left}),
+      repsProgress: timer.reps === 0 ? 1 : getRepsProgress({timer, phase, count, left}),
     };
   }, [count, now, phase, running, switchDeadline, timer]);
 
@@ -175,6 +175,7 @@ export function App() {
   }, [running]);
 
   function persistTimer(nextTimer) {
+    timerRef.current = nextTimer;
     setTimer(nextTimer);
     saveCurrentDurations(nextTimer);
   }
@@ -182,6 +183,13 @@ export function App() {
   function updateTimer(partialTimer) {
     if (runningRef.current) return;
     persistTimer(normalizeTimer({...timerRef.current, ...partialTimer}));
+  }
+
+  function stepHold(delta) {
+    const nextTimer = normalizeTimer({...timerRef.current, hold: timerRef.current.hold + delta});
+    if (nextTimer.hold === timerRef.current.hold) return;
+    persistTimer(nextTimer);
+    if (runningRef.current) showBanner(`Next hold: ${nextTimer.hold} seconds`);
   }
 
   function updateSavedTimers(nextSavedTimers) {
@@ -232,6 +240,7 @@ export function App() {
   function scheduleNext(nextPhase) {
     clearTimeout(pendingTimeoutRef.current);
     const durationMs = (nextPhase === "hold" ? timerRef.current.hold : timerRef.current.rest) * 1000;
+    phaseDurationRef.current = durationMs;
     const deadline = performance.now() + durationMs;
     setSwitchDeadline(deadline);
     pendingTimeoutRef.current = setTimeout(handleDeadline, durationMs);
@@ -254,10 +263,13 @@ export function App() {
   function handleDeadline() {
     if (!runningRef.current) return;
     if (phaseRef.current === "hold") {
-      if (countRef.current >= timerRef.current.reps) {
+      if (timerRef.current.reps !== 0 && countRef.current >= timerRef.current.reps) {
         const finalFlashHoldMs = tripleStopBeep() * 1000;
         stop();
         flashBackground("var(--dial-reps)", finalFlashHoldMs);
+      } else if (timerRef.current.rest === 0) {
+        Audio.presetBeep(7);
+        startHoldPhase();
       } else {
         startRestPhase();
       }
@@ -344,13 +356,14 @@ export function App() {
           value={display.holdValue}
           progress={display.holdProgress}
           onChange={value => updateTimer({hold: value})}
-          onStep={delta => updateTimer({hold: timer.hold + delta})}
+          onStep={stepHold}
         />
 
         <DialControl
           id="dialRest"
           label="Rest"
           unit="seconds"
+          min={0}
           value={display.restValue}
           progress={display.restProgress}
           onChange={value => updateTimer({rest: value})}
@@ -361,6 +374,8 @@ export function App() {
           id="dialReps"
           label="Reps"
           unit="repeats"
+          min={0}
+          zeroIsInfinity
           value={display.repsValue}
           progress={display.repsProgress}
           onChange={value => updateTimer({reps: value})}

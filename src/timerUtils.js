@@ -12,13 +12,13 @@ export function countdownSec(v) {
 export function normalizeTimer(timer) {
   return {
     hold: sec(timer.hold),
-    rest: sec(timer.rest),
-    reps: sec(timer.reps),
+    rest: countdownSec(timer.rest),
+    reps: countdownSec(timer.reps),
   };
 }
 
 export function timerKey(timer) {
-  return `${timer.hold} · ${timer.rest} · ${timer.reps}`;
+  return `${timer.hold} · ${timer.rest} · ${timer.reps === 0 ? "∞" : timer.reps}`;
 }
 
 export function saveCurrentDurations(timer) {
@@ -63,8 +63,8 @@ export function loadInitialState() {
   const queryRest = parseInt(params.get("rest"), 10);
   const queryReps = parseInt(params.get("reps"), 10);
   if (!isNaN(queryHold) && queryHold > 0) timerFromQuery.hold = queryHold;
-  if (!isNaN(queryRest) && queryRest > 0) timerFromQuery.rest = queryRest;
-  if (!isNaN(queryReps) && queryReps > 0) timerFromQuery.reps = queryReps;
+  if (!isNaN(queryRest) && queryRest >= 0) timerFromQuery.rest = queryRest;
+  if (!isNaN(queryReps) && queryReps >= 0) timerFromQuery.reps = queryReps;
   const hasTimerFromQuery = Object.keys(timerFromQuery).length > 0;
 
   if (hasTimerFromQuery) {
