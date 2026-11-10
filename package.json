@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "check": "pnpm run lint",
+    "test": "node --test",
     "lint": "eslint . --cache",
     "build": "vite build",
     "deploy": "wrangler deploy"

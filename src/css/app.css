@@ -98,4 +98,33 @@
       background: var(--dial-rest);
     }
   }
+
+  .mute-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    min-height: 30px;
+    padding: 3px;
+    color: color-mix(in srgb, var(--muted) 88%, var(--text));
+    background: transparent;
+    opacity: 0.5;
+
+    svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+
+    &:hover {
+      opacity: 0.8;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--muted);
+      outline-offset: 2px;
+    }
+  }
 }

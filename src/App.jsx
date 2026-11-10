@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState} from "react";
+import {useEffect, useMemo, useRef, useState, useSyncExternalStore} from "react";
 import {registerSW} from "virtual:pwa-register";
 import {Audio, tripleStopBeep} from "./audio.js";
 import {ConfirmPanel} from "./ConfirmPanel.jsx";
@@ -34,6 +34,7 @@ function getRepsProgress({timer, phase, count, left}) {
 }
 
 export function App() {
+  const muted = useSyncExternalStore(Audio.subscribe, Audio.isMuted);
   const initialStateRef = useRef(null);
   if (!initialStateRef.current) initialStateRef.current = loadInitialState();
 
@@ -348,6 +349,21 @@ export function App() {
       {!settingsOpen && banner && <div className={`update-banner ${banner.className}`.trim()}>{banner.body}</div>}
       <div className="app">
         <h1>Phased Timer</h1>
+        <button
+          className="mute-button"
+          type="button"
+          aria-label={muted ? "Unmute audio" : "Mute audio"}
+          title={muted ? "Unmute audio" : "Mute audio"}
+          onClick={() => Audio.setMuted(!Audio.isMuted())}
+          data-muted={muted}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            {muted
+              ? <path d="m16 9 6 6m0-6-6 6"/>
+              : <><path d="M15 8a6 6 0 0 1 0 8"/><path d="M18 5a10 10 0 0 1 0 14"/></>}
+          </svg>
+        </button>
 
         <DialControl
           id="dialHold"

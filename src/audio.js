@@ -1,5 +1,37 @@
 export const Audio = (() => {
   let ctx;
+  const muteKey = "phased_timer_muted";
+  let muted = localStorage.getItem(muteKey) === "true";
+  const activeBeeps = new Set();
+  const listeners = new Set();
+
+  function applyMuted(value) {
+    muted = value;
+    if (muted) {
+      for (const scheduledBeep of activeBeeps) cancelBeep(scheduledBeep);
+      // Closing releases the audio device; a silent or suspended context does not.
+      const previousContext = ctx;
+      ctx = undefined;
+      if (previousContext && previousContext.state !== "closed") void previousContext.close();
+    }
+    for (const listener of listeners) listener();
+  }
+
+  function setMuted(value) {
+    applyMuted(value);
+    localStorage.setItem(muteKey, String(value));
+  }
+
+  window.addEventListener("storage", event => {
+    if (event.storageArea === localStorage && (event.key === muteKey || event.key === null)) {
+      applyMuted(localStorage.getItem(muteKey) === "true");
+    }
+  });
+
+  function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
   const debugSounds = {
     1: {type: "square", attack: 0.02, release: 0.05, freq: 500},
     2: {type: "triangle", attack: 0.02, release: 0.05, freq: 500},
@@ -12,6 +44,7 @@ export const Audio = (() => {
   };
 
   function ensure() {
+    if (muted) return;
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
@@ -19,6 +52,7 @@ export const Audio = (() => {
 
   function beep(freq = 880, dur = 0.7, options = {}, delay = 0) {
     const c = ensure();
+    if (!c) return;
     const o = c.createOscillator();
     const g = c.createGain();
     o.type = options.type ?? "square";
@@ -34,7 +68,14 @@ export const Audio = (() => {
     o.connect(g).connect(c.destination);
     o.start(now);
     o.stop(now + dur + 0.02);
-    return {oscillator: o, endTime: now + dur + 0.02};
+    const scheduledBeep = {oscillator: o, gain: g, context: c};
+    activeBeeps.add(scheduledBeep);
+    o.onended = () => {
+      o.disconnect();
+      g.disconnect();
+      activeBeeps.delete(scheduledBeep);
+    };
+    return scheduledBeep;
   }
 
   function debugBeep(id, dur = 0.7, delay = 0) {
@@ -48,11 +89,13 @@ export const Audio = (() => {
   }
 
   function cancelBeep(scheduledBeep) {
-    const c = ensure();
-    if (scheduledBeep.endTime > c.currentTime) scheduledBeep.oscillator.stop(c.currentTime);
+    if (!activeBeeps.delete(scheduledBeep)) return;
+    scheduledBeep.oscillator.stop();
+    scheduledBeep.oscillator.disconnect();
+    scheduledBeep.gain.disconnect();
   }
 
-  return {beep, debugBeep, presetBeep, cancelBeep};
+  return {beep, debugBeep, presetBeep, cancelBeep, setMuted, isMuted: () => muted, subscribe};
 })();
 
 export function tripleStopBeep() {
