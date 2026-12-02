@@ -357,11 +357,11 @@ export function App() {
           onClick={() => Audio.setMuted(!Audio.isMuted())}
           data-muted={muted}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 2 5 8H2v8h3l6 6V2Z"/>
             {muted
               ? <path d="m16 9 6 6m0-6-6 6"/>
-              : <><path d="M15 8a6 6 0 0 1 0 8"/><path d="M18 5a10 10 0 0 1 0 14"/></>}
+              : <><path d="M15 7a7 7 0 0 1 0 10"/><path d="M18 2a14 14 0 0 1 0 20"/></>}
           </svg>
         </button>
 

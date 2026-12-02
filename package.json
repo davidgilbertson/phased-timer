@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "check": "pnpm run lint",
+    "check": "npm run lint",
     "test": "node --test",
     "lint": "eslint . --cache",
     "build": "vite build",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
-    "@david/eslint-plugin-agent-rules": "link:..\\eslint-plugin-agent-rules",
+    "@david/eslint-plugin-agent-rules": "file:../eslint-plugin-agent-rules",
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^6.0.2",
     "eslint": "^10.4.0",
@@ -22,9 +22,16 @@
     "workbox-window": "^7.4.1",
     "wrangler": "^4.95.0"
   },
-  "packageManager": "pnpm@11.1.2+sha512.415a1cc25974731e75455c1468371be74c5aa5fb7621b50d4056d222451609f11412f23fd602e6169f1e060466641f798597e1be961a10688836a67b16569499",
   "dependencies": {
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
+  },
+  "engines": {
+    "node": "26.x"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "sharp": true,
+    "workerd": true
   }
 }

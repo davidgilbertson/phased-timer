@@ -3,7 +3,7 @@
   "name": "phased-timer",
   "compatibility_date": "2026-05-17",
   "build": {
-    "command": "pnpm build"
+    "command": "npm run build"
   },
   "assets": {
     "directory": "./dist",
