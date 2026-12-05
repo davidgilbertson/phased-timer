@@ -1,14 +1,15 @@
-import {readFileSync} from "node:fs";
-import {join} from "node:path";
-import {env} from "node:process";
-import {defineConfig} from "vite";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { env } from "node:process";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import {VitePWA} from "vite-plugin-pwa";
+import { VitePWA } from "vite-plugin-pwa";
 
 const APP_DISPLAY_NAME = "Phased Timer";
 
-export default defineConfig(({command, isPreview}) => {
-  const certDir = command === "serve" && !isPreview ? join(env.LOCALAPPDATA, "dev-certs") : undefined;
+export default defineConfig(({ command, isPreview }) => {
+  const certDir =
+    command === "serve" && !isPreview ? join(env.LOCALAPPDATA, "dev-certs") : undefined;
   return {
     server: {
       host: true,

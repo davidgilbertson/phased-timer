@@ -26,7 +26,10 @@
     display: grid;
     place-items: center;
     border-radius: 999px;
-    background: conic-gradient(var(--dial-current-color) calc(var(--progress) * 1turn), var(--track-faded) 0turn);
+    background: conic-gradient(
+      var(--dial-current-color) calc(var(--progress) * 1turn),
+      var(--track-faded) 0turn
+    );
     transform: scaleX(-1);
 
     &::before {
@@ -101,7 +104,7 @@
           margin: 0;
         }
 
-        &[type=number] {
+        &[type="number"] {
           -moz-appearance: textfield;
         }
       }

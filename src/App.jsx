@@ -1,10 +1,10 @@
-import {useEffect, useMemo, useRef, useState, useSyncExternalStore} from "react";
-import {registerSW} from "virtual:pwa-register";
-import {Audio, tripleStopBeep} from "./audio.js";
-import {ConfirmPanel} from "./ConfirmPanel.jsx";
-import {DialControl} from "./DialControl.jsx";
-import {SavedTimers} from "./SavedTimers.jsx";
-import {SettingsPanel} from "./SettingsPanel.jsx";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { registerSW } from "virtual:pwa-register";
+import { Audio, tripleStopBeep } from "./audio.js";
+import { ConfirmPanel } from "./ConfirmPanel.jsx";
+import { DialControl } from "./DialControl.jsx";
+import { SavedTimers } from "./SavedTimers.jsx";
+import { SettingsPanel } from "./SettingsPanel.jsx";
 import {
   countdownSec,
   loadInitialState,
@@ -19,18 +19,18 @@ import {
 const UPDATED_BANNER_FLAG = "phased_timer_updated";
 const BANNER_MS = 3000;
 
-function getRepsProgress({timer, phase, count, left}) {
+function getRepsProgress({ timer, phase, count, left }) {
   const holdDuration = timer.hold * 1000;
   const restDuration = timer.rest * 1000;
-  const totalDuration = (timer.reps * holdDuration) + ((timer.reps - 1) * restDuration);
+  const totalDuration = timer.reps * holdDuration + (timer.reps - 1) * restDuration;
 
   if (phase === "hold") {
-    const elapsed = ((count - 1) * (holdDuration + restDuration)) + (holdDuration - left);
-    return Math.max(0, Math.min(1, 1 - (elapsed / totalDuration)));
+    const elapsed = (count - 1) * (holdDuration + restDuration) + (holdDuration - left);
+    return Math.max(0, Math.min(1, 1 - elapsed / totalDuration));
   }
 
-  const elapsed = (count * holdDuration) + ((count - 1) * restDuration) + (restDuration - left);
-  return Math.max(0, Math.min(1, 1 - (elapsed / totalDuration)));
+  const elapsed = count * holdDuration + (count - 1) * restDuration + (restDuration - left);
+  return Math.max(0, Math.min(1, 1 - elapsed / totalDuration));
 }
 
 export function App() {
@@ -66,7 +66,7 @@ export function App() {
 
   const selectedSavedTimerIndex = useMemo(() => {
     const key = timerKey(timer);
-    return savedTimers.findIndex(savedTimer => timerKey(savedTimer) === key);
+    return savedTimers.findIndex((savedTimer) => timerKey(savedTimer) === key);
   }, [savedTimers, timer]);
 
   const display = useMemo(() => {
@@ -91,7 +91,7 @@ export function App() {
       repsValue: timer.reps === 0 ? 0 : timer.reps - completedRounds,
       holdProgress: phase === "hold" ? left / phaseDurationRef.current : 0,
       restProgress: phase === "rest" ? left / restDuration : 1,
-      repsProgress: timer.reps === 0 ? 1 : getRepsProgress({timer, phase, count, left}),
+      repsProgress: timer.reps === 0 ? 1 : getRepsProgress({ timer, phase, count, left }),
     };
   }, [count, now, phase, running, switchDeadline, timer]);
 
@@ -134,7 +134,7 @@ export function App() {
         registration.addEventListener("updatefound", () => {
           const installing = registration.installing;
           if (!installing || !navigator.serviceWorker.controller) return;
-          setBanner({body: "Downloading a new version", className: ""});
+          setBanner({ body: "Downloading a new version", className: "" });
           installing.addEventListener("statechange", () => {
             if (installing.state !== "installed") return;
             localStorage.setItem(UPDATED_BANNER_FLAG, "1");
@@ -183,11 +183,11 @@ export function App() {
 
   function updateTimer(partialTimer) {
     if (runningRef.current) return;
-    persistTimer(normalizeTimer({...timerRef.current, ...partialTimer}));
+    persistTimer(normalizeTimer({ ...timerRef.current, ...partialTimer }));
   }
 
   function stepHold(delta) {
-    const nextTimer = normalizeTimer({...timerRef.current, hold: timerRef.current.hold + delta});
+    const nextTimer = normalizeTimer({ ...timerRef.current, hold: timerRef.current.hold + delta });
     if (nextTimer.hold === timerRef.current.hold) return;
     persistTimer(nextTimer);
     if (runningRef.current) showBanner(`Next hold: ${nextTimer.hold} seconds`);
@@ -205,7 +205,7 @@ export function App() {
 
   function showBanner(body, className = "") {
     clearTimeout(bannerTimeoutRef.current);
-    setBanner({body, className});
+    setBanner({ body, className });
     bannerTimeoutRef.current = setTimeout(() => setBanner(null), BANNER_MS);
   }
 
@@ -226,21 +226,26 @@ export function App() {
     const duration = fadeMs + holdMs + fadeMs;
     backgroundFlashAnimationRef.current = backgroundFlashRef.current.animate(
       [
-        {opacity: 0, offset: 0},
-        {opacity: 1, offset: fadeMs / duration},
-        {opacity: 1, offset: (fadeMs + holdMs) / duration},
-        {opacity: 0, offset: 1},
+        { opacity: 0, offset: 0 },
+        { opacity: 1, offset: fadeMs / duration },
+        { opacity: 1, offset: (fadeMs + holdMs) / duration },
+        { opacity: 0, offset: 1 },
       ],
-      {duration, easing: "linear"},
+      { duration, easing: "linear" },
     );
-    backgroundFlashAnimationRef.current.addEventListener("finish", () => {
-      backgroundFlashAnimationRef.current = null;
-    }, {once: true});
+    backgroundFlashAnimationRef.current.addEventListener(
+      "finish",
+      () => {
+        backgroundFlashAnimationRef.current = null;
+      },
+      { once: true },
+    );
   }
 
   function scheduleNext(nextPhase) {
     clearTimeout(pendingTimeoutRef.current);
-    const durationMs = (nextPhase === "hold" ? timerRef.current.hold : timerRef.current.rest) * 1000;
+    const durationMs =
+      (nextPhase === "hold" ? timerRef.current.hold : timerRef.current.rest) * 1000;
     phaseDurationRef.current = durationMs;
     const deadline = performance.now() + durationMs;
     setSwitchDeadline(deadline);
@@ -293,12 +298,14 @@ export function App() {
       preStartBeepsRef.current.push(Audio.presetBeep(2, short, i));
     }
     preStartBeepsRef.current.push(Audio.presetBeep(7, 0.7, countdownSeconds));
-    preStartTimersRef.current.push(setTimeout(() => {
-      if (!runningRef.current) return;
-      preStartBeepsRef.current = [];
-      clearPreStartTimers();
-      startHoldPhase();
-    }, countdownSeconds * 1000));
+    preStartTimersRef.current.push(
+      setTimeout(() => {
+        if (!runningRef.current) return;
+        preStartBeepsRef.current = [];
+        clearPreStartTimers();
+        startHoldPhase();
+      }, countdownSeconds * 1000),
+    );
   }
 
   function stop() {
@@ -346,7 +353,9 @@ export function App() {
   return (
     <>
       <div className="background-flash" ref={backgroundFlashRef}></div>
-      {!settingsOpen && banner && <div className={`update-banner ${banner.className}`.trim()}>{banner.body}</div>}
+      {!settingsOpen && banner && (
+        <div className={`update-banner ${banner.className}`.trim()}>{banner.body}</div>
+      )}
       <div className="app">
         <h1>Phased Timer</h1>
         <button
@@ -357,11 +366,24 @@ export function App() {
           onClick={() => Audio.setMuted(!Audio.isMuted())}
           data-muted={muted}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M11 2 5 8H2v8h3l6 6V2Z"/>
-            {muted
-              ? <path d="m16 9 6 6m0-6-6 6"/>
-              : <><path d="M15 7a7 7 0 0 1 0 10"/><path d="M18 2a14 14 0 0 1 0 20"/></>}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 2 5 8H2v8h3l6 6V2Z" />
+            {muted ? (
+              <path d="m16 9 6 6m0-6-6 6" />
+            ) : (
+              <>
+                <path d="M15 7a7 7 0 0 1 0 10" />
+                <path d="M18 2a14 14 0 0 1 0 20" />
+              </>
+            )}
           </svg>
         </button>
 
@@ -371,7 +393,7 @@ export function App() {
           unit="seconds"
           value={display.holdValue}
           progress={display.holdProgress}
-          onChange={value => updateTimer({hold: value})}
+          onChange={(value) => updateTimer({ hold: value })}
           onStep={stepHold}
         />
 
@@ -382,8 +404,8 @@ export function App() {
           min={0}
           value={display.restValue}
           progress={display.restProgress}
-          onChange={value => updateTimer({rest: value})}
-          onStep={delta => updateTimer({rest: timer.rest + delta})}
+          onChange={(value) => updateTimer({ rest: value })}
+          onStep={(delta) => updateTimer({ rest: timer.rest + delta })}
         />
 
         <DialControl
@@ -394,11 +416,15 @@ export function App() {
           zeroIsInfinity
           value={display.repsValue}
           progress={display.repsProgress}
-          onChange={value => updateTimer({reps: value})}
-          onStep={delta => updateTimer({reps: timer.reps + delta})}
+          onChange={(value) => updateTimer({ reps: value })}
+          onStep={(delta) => updateTimer({ reps: timer.reps + delta })}
         />
 
-        <button className={`toggle-button ${running ? "stop" : "start"}`} type="button" onClick={running ? stop : start}>
+        <button
+          className={`toggle-button ${running ? "stop" : "start"}`}
+          type="button"
+          onClick={running ? stop : start}
+        >
           {running ? "Stop" : "Start"}
         </button>
 
@@ -424,7 +450,7 @@ export function App() {
       />
       <ConfirmPanel
         confirmPanel={confirmPanel}
-        onClose={confirmed => {
+        onClose={(confirmed) => {
           if (confirmed) confirmPanel.confirm();
           setConfirmPanel(null);
         }}

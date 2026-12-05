@@ -1,7 +1,7 @@
-import {useEffect, useRef} from "react";
-import {StepControl} from "./StepControl.jsx";
+import { useEffect, useRef } from "react";
+import { StepControl } from "./StepControl.jsx";
 
-export function SettingsPanel({open, banner, countdown, onCountdownChange, onCopyUrl, onClose}) {
+export function SettingsPanel({ open, banner, countdown, onCountdownChange, onCopyUrl, onClose }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function SettingsPanel({open, banner, countdown, onCountdownChange, onCop
     <dialog
       ref={dialogRef}
       className="confirm-panel settings-panel"
-      onClick={event => {
+      onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
       onClose={onClose}
@@ -25,7 +25,12 @@ export function SettingsPanel({open, banner, countdown, onCountdownChange, onCop
       {banner && <div className={`update-banner ${banner.className}`.trim()}>{banner.body}</div>}
       <div className="heading-row">
         <h2>Settings</h2>
-        <button className="close-button" type="button" onClick={onClose} aria-label="Close settings">
+        <button
+          className="close-button"
+          type="button"
+          onClick={onClose}
+          aria-label="Close settings"
+        >
           &times;
         </button>
       </div>
@@ -58,7 +63,11 @@ export function SettingsPanel({open, banner, countdown, onCountdownChange, onCop
 
         <div className="settings-links">
           <a href="/help">Help</a>
-          <a href="https://github.com/davidgilbertson/phased-timer/issues" target="_blank" rel="noreferrer">
+          <a
+            href="https://github.com/davidgilbertson/phased-timer/issues"
+            target="_blank"
+            rel="noreferrer"
+          >
             Feedback
           </a>
         </div>

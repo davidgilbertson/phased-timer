@@ -22,7 +22,7 @@ export const Audio = (() => {
     localStorage.setItem(muteKey, String(value));
   }
 
-  window.addEventListener("storage", event => {
+  window.addEventListener("storage", (event) => {
     if (event.storageArea === localStorage && (event.key === muteKey || event.key === null)) {
       applyMuted(localStorage.getItem(muteKey) === "true");
     }
@@ -33,14 +33,14 @@ export const Audio = (() => {
     return () => listeners.delete(listener);
   }
   const debugSounds = {
-    1: {type: "square", attack: 0.02, release: 0.05, freq: 500},
-    2: {type: "triangle", attack: 0.02, release: 0.05, freq: 500},
-    3: {type: "sine", attack: 0.02, release: 0.05, freq: 500},
-    4: {type: "sawtooth", attack: 0.02, release: 0.05, freq: 500},
-    5: {type: "triangle", attack: 0.08, release: 0.12, freq: 500},
-    6: {type: "sine", attack: 0.08, release: 0.12, freq: 500},
-    7: {type: "triangle", attack: 0.005, release: 0.2, freq: 600},
-    8: {type: "sine", attack: 0.15, release: 0.2, freq: 600},
+    1: { type: "square", attack: 0.02, release: 0.05, freq: 500 },
+    2: { type: "triangle", attack: 0.02, release: 0.05, freq: 500 },
+    3: { type: "sine", attack: 0.02, release: 0.05, freq: 500 },
+    4: { type: "sawtooth", attack: 0.02, release: 0.05, freq: 500 },
+    5: { type: "triangle", attack: 0.08, release: 0.12, freq: 500 },
+    6: { type: "sine", attack: 0.08, release: 0.12, freq: 500 },
+    7: { type: "triangle", attack: 0.005, release: 0.2, freq: 600 },
+    8: { type: "sine", attack: 0.15, release: 0.2, freq: 600 },
   };
 
   function ensure() {
@@ -68,7 +68,7 @@ export const Audio = (() => {
     o.connect(g).connect(c.destination);
     o.start(now);
     o.stop(now + dur + 0.02);
-    const scheduledBeep = {oscillator: o, gain: g, context: c};
+    const scheduledBeep = { oscillator: o, gain: g, context: c };
     activeBeeps.add(scheduledBeep);
     o.onended = () => {
       o.disconnect();
@@ -95,7 +95,7 @@ export const Audio = (() => {
     scheduledBeep.gain.disconnect();
   }
 
-  return {beep, debugBeep, presetBeep, cancelBeep, setMuted, isMuted: () => muted, subscribe};
+  return { beep, debugBeep, presetBeep, cancelBeep, setMuted, isMuted: () => muted, subscribe };
 })();
 
 export function tripleStopBeep() {
@@ -104,5 +104,5 @@ export function tripleStopBeep() {
   Audio.presetBeep(2, beepSeconds);
   Audio.presetBeep(2, beepSeconds, gap);
   Audio.presetBeep(2, beepSeconds, gap * 2);
-  return (gap * 2) + beepSeconds;
+  return gap * 2 + beepSeconds;
 }

@@ -1,4 +1,4 @@
-const DEFAULT_TIMER = {hold: 15, rest: 5, reps: 5};
+const DEFAULT_TIMER = { hold: 15, rest: 5, reps: 5 };
 const DEFAULT_COUNTDOWN = 3;
 
 export function sec(v) {
@@ -37,15 +37,21 @@ export function saveCountdown(countdown) {
 
 export function saveTimerIfMissing(savedTimers, timer) {
   const key = timerKey(timer);
-  if (savedTimers.some(savedTimer => timerKey(savedTimer) === key)) return savedTimers;
+  if (savedTimers.some((savedTimer) => timerKey(savedTimer) === key)) return savedTimers;
   return [...savedTimers, timer];
 }
 
 export function loadInitialState() {
   // TODO: Remove the chime_on/chime_off fallback after deployed clients have had time to migrate.
   const params = new URLSearchParams(window.location.search);
-  const storedHold = parseInt(localStorage.getItem("chime_hold") ?? localStorage.getItem("chime_on"), 10);
-  const storedRest = parseInt(localStorage.getItem("chime_rest") ?? localStorage.getItem("chime_off"), 10);
+  const storedHold = parseInt(
+    localStorage.getItem("chime_hold") ?? localStorage.getItem("chime_on"),
+    10,
+  );
+  const storedRest = parseInt(
+    localStorage.getItem("chime_rest") ?? localStorage.getItem("chime_off"),
+    10,
+  );
   const storedReps = parseInt(localStorage.getItem("chime_reps"), 10);
   const storedCountdown = parseInt(localStorage.getItem("chime_countdown"), 10);
   const hadStoredDuration = !isNaN(storedHold) || !isNaN(storedRest) || !isNaN(storedReps);
@@ -68,7 +74,7 @@ export function loadInitialState() {
   const hasTimerFromQuery = Object.keys(timerFromQuery).length > 0;
 
   if (hasTimerFromQuery) {
-    timer = normalizeTimer({...storedTimer, ...timerFromQuery});
+    timer = normalizeTimer({ ...storedTimer, ...timerFromQuery });
     if (hadStoredDuration && timerKey(storedTimer) !== timerKey(timer)) {
       savedTimers = saveTimerIfMissing(savedTimers, storedTimer);
     }
@@ -79,5 +85,5 @@ export function loadInitialState() {
 
   if (hadStoredDuration || hasTimerFromQuery) saveCurrentDurations(timer);
 
-  return {timer, savedTimers, countdown};
+  return { timer, savedTimers, countdown };
 }

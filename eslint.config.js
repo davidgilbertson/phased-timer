@@ -19,7 +19,7 @@ export default [
     rules: {
       "agent-rules/no-date-footguns": "error",
       "agent-rules/no-low-value-local-function": "error",
-      "no-irregular-whitespace": ["error", {skipTemplates: true}],
+      "no-irregular-whitespace": ["error", { skipTemplates: true }],
     },
   },
 ];

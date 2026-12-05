@@ -3,16 +3,16 @@
   "name": "phased-timer",
   "compatibility_date": "2026-05-17",
   "build": {
-    "command": "npm run build"
+    "command": "npm run build",
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
   },
   "routes": [
     {
       "pattern": "phasedtimer.dgapps.io",
-      "custom_domain": true
-    }
-  ]
+      "custom_domain": true,
+    },
+  ],
 }

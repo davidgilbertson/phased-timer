@@ -1,30 +1,34 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Phased Timer</title>
-  <meta name="theme-color" content="#04060f"/>
-  <link rel="manifest" href="/manifest.webmanifest"/>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
-  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#2563eb"/>
-  <script>
-    function setViewportHeight() {
-      document.documentElement.style.setProperty(
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phased Timer</title>
+    <meta name="theme-color" content="#04060f" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#2563eb" />
+    <script>
+      function setViewportHeight() {
+        document.documentElement.style.setProperty(
           "--viewport-height",
           `${window.visualViewport.height}px`,
-      );
-    }
+        );
+      }
 
-    setViewportHeight();
-    window.visualViewport.addEventListener("resize", setViewportHeight);
-  </script>
-</head>
-<body>
-<div id="root"></div>
-<script type="module" src="/src/main.jsx"></script>
-<!-- Cloudflare Web Analytics -->
-<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "68ae0d930191411e997af9ec867d5974"}'></script>
-<!-- End Cloudflare Web Analytics -->
-</body>
+      setViewportHeight();
+      window.visualViewport.addEventListener("resize", setViewportHeight);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <!-- Cloudflare Web Analytics -->
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "68ae0d930191411e997af9ec867d5974"}'
+    ></script>
+    <!-- End Cloudflare Web Analytics -->
+  </body>
 </html>

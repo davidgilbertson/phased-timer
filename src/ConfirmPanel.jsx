@@ -1,6 +1,6 @@
-import {useEffect, useRef} from "react";
+import { useEffect, useRef } from "react";
 
-export function ConfirmPanel({confirmPanel, onClose}) {
+export function ConfirmPanel({ confirmPanel, onClose }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -16,7 +16,7 @@ export function ConfirmPanel({confirmPanel, onClose}) {
     <dialog
       ref={dialogRef}
       className="confirm-panel"
-      onClick={event => {
+      onClick={(event) => {
         if (event.target === event.currentTarget) onClose(false);
       }}
       onClose={() => onClose(false)}
