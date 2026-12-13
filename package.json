@@ -10,6 +10,7 @@
     "lint": "eslint . --fix --cache",
     "format": "prettier . --write --cache",
     "build": "vite build",
+    "build:android": "vite build --outDir android/app/build/web",
     "deploy": "npm run check && wrangler deploy"
   },
   "devDependencies": {

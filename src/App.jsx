@@ -18,6 +18,7 @@ import {
 
 const UPDATED_BANNER_FLAG = "phased_timer_updated";
 const BANNER_MS = 3000;
+const android = window.PhasedTimer;
 
 function getRepsProgress({ timer, phase, count, left }) {
   const holdDuration = timer.hold * 1000;
@@ -122,6 +123,23 @@ export function App() {
   }, [running]);
 
   useEffect(() => {
+    if (android) {
+      window.onTimerState = (phase, count, duration, remaining, flash) => {
+        const now = performance.now();
+        setRunning(phase !== "idle");
+        setPhase(phase === "countdown" ? "idle" : phase);
+        setCount(count);
+        phaseDurationRef.current = duration;
+        setNow(now);
+        setSwitchDeadline(duration ? now + remaining : null);
+        if (flash) {
+          if (phase === "idle") flashBackground("var(--dial-reps)", 2100);
+          else flashBackground(`var(--dial-${phase})`);
+        }
+      };
+      android.sync();
+      return () => delete window.onTimerState;
+    }
     if (localStorage.getItem(UPDATED_BANNER_FLAG) === "1") {
       localStorage.removeItem(UPDATED_BANNER_FLAG);
       showBanner("Updated to a new version", "downloaded");
@@ -145,6 +163,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (android) return;
     function handleVisibilityChange() {
       if (!runningRef.current || switchDeadline == null) return;
       const remainingMs = Math.max(0, switchDeadline - performance.now());
@@ -190,7 +209,10 @@ export function App() {
     const nextTimer = normalizeTimer({ ...timerRef.current, hold: timerRef.current.hold + delta });
     if (nextTimer.hold === timerRef.current.hold) return;
     persistTimer(nextTimer);
-    if (runningRef.current) showBanner(`Next hold: ${nextTimer.hold} seconds`);
+    if (runningRef.current) {
+      android?.setHold(nextTimer.hold);
+      showBanner(`Next hold: ${nextTimer.hold} seconds`);
+    }
   }
 
   function updateSavedTimers(nextSavedTimers) {
@@ -291,6 +313,10 @@ export function App() {
     persistTimer(nextTimer);
     setRunning(true);
     setCount(0);
+    if (android) {
+      android.start(nextTimer.hold, nextTimer.rest, nextTimer.reps, countdown, muted);
+      return;
+    }
     clearPreStartTimers();
     const countdownSeconds = countdownRef.current;
     const short = 0.2;
@@ -309,6 +335,7 @@ export function App() {
   }
 
   function stop() {
+    android?.stop();
     setRunning(false);
     runningRef.current = false;
     if (backgroundFlashAnimationRef.current) {

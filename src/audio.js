@@ -6,6 +6,7 @@ export const Audio = (() => {
   const listeners = new Set();
 
   function applyMuted(value) {
+    window.PhasedTimer?.setMuted(value);
     muted = value;
     if (muted) {
       for (const scheduledBeep of activeBeeps) cancelBeep(scheduledBeep);
