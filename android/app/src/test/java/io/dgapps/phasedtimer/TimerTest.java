@@ -4,6 +4,23 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 
 public class TimerTest {
+    @Test public void vibrationIsOptionalAndDistinguishesPhases() {
+        Timer timer = new Timer(3, 2, 2, 1, 0);
+        timer.advance();
+        assertEquals(0, timer.vibrationMillis());
+        timer.vibration = true;
+        assertEquals(80, timer.vibrationMillis());
+        timer.advance();
+        assertEquals(300, timer.vibrationMillis());
+        timer.advance();
+        assertEquals(150, timer.vibrationMillis());
+        timer.advance();
+        timer.advance();
+        assertEquals(200, timer.vibrationMillis());
+        timer.vibration = false;
+        assertEquals(0, timer.vibrationMillis());
+    }
+
     @Test public void countdownAndFinalHold() {
         Timer timer = new Timer(3, 2, 2, 1, 100);
         timer.advance();

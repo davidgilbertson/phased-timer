@@ -15,11 +15,13 @@ public class TimerService extends Service {
     private AudioTrack sound;
     private Timer timer;
     private boolean muted;
+    private Vibrator vibrator;
 
     @Override public IBinder onBind(Intent intent) { return null; }
 
     @Override public void onCreate() {
         super.onCreate();
+        vibrator = getSystemService(VibratorManager.class).getDefaultVibrator();
         getSystemService(NotificationManager.class).createNotificationChannel(
                 new NotificationChannel("timer", "Running timer", NotificationManager.IMPORTANCE_LOW));
         wakeLock = getSystemService(PowerManager.class).newWakeLock(
@@ -44,6 +46,7 @@ public class TimerService extends Service {
         muted = intent.getBooleanExtra("muted", false);
         timer = new Timer(intent.getIntExtra("hold", 15), intent.getIntExtra("rest", 5),
                 intent.getIntExtra("reps", 5), intent.getIntExtra("countdown", 3), SystemClock.elapsedRealtime());
+        setVibration(intent.getBooleanExtra("vibration", false));
         advance();
         return START_NOT_STICKY;
     }
@@ -87,6 +90,12 @@ public class TimerService extends Service {
         if (muted) active.releaseSound();
     }
 
+    static void setVibration(boolean enabled) {
+        if (active == null) return;
+        active.timer.vibration = enabled;
+        if (!enabled) active.vibrator.cancel();
+    }
+
     private void releaseSound() {
         if (sound == null) return;
         sound.pause();
@@ -96,6 +105,11 @@ public class TimerService extends Service {
 
     // Match the triangle waves and gain envelopes of web presets 7 (hold) and 2.
     private void beep(int hz, int ms) {
+        int pulse = timer.vibrationMillis();
+        if (pulse > 0) {
+            vibrator.vibrate(VibrationEffect.createOneShot(pulse, VibrationEffect.DEFAULT_AMPLITUDE),
+                    VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
+        }
         if (muted) return;
         releaseSound();
         short[] samples = new short[48 * ms];
@@ -121,6 +135,7 @@ public class TimerService extends Service {
 
     @Override public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        vibrator.cancel();
         releaseSound();
         if (wakeLock.isHeld()) wakeLock.release();
         active = null;

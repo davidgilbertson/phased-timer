@@ -99,7 +99,8 @@
     }
   }
 
-  .mute-button {
+  .mute-button,
+  .vibration-button {
     position: absolute;
     top: 8px;
     right: 8px;
@@ -111,6 +112,10 @@
     color: color-mix(in srgb, var(--muted) 88%, var(--text));
     background: transparent;
     opacity: 0.5;
+
+    &.vibration-button {
+      top: 46px;
+    }
 
     svg {
       display: block;

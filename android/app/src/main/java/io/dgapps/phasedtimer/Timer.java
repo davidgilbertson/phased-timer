@@ -6,6 +6,17 @@ class Timer {
     int countdown, count;
     String phase = "countdown";
     long deadline, duration;
+    boolean vibration;
+
+    int vibrationMillis() {
+        if (!vibration) return 0;
+        return switch (phase) {
+            case "countdown" -> 80;
+            case "hold" -> 300;
+            case "rest" -> 150;
+            default -> 200;
+        };
+    }
 
     Timer(int hold, int rest, int reps, int countdown, long start) {
         this.hold = hold;

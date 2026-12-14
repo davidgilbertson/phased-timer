@@ -19,6 +19,7 @@ import {
 const UPDATED_BANNER_FLAG = "phased_timer_updated";
 const BANNER_MS = 3000;
 const android = window.PhasedTimer;
+const VIBRATION_KEY = "phased_timer_vibration";
 
 function getRepsProgress({ timer, phase, count, left }) {
   const holdDuration = timer.hold * 1000;
@@ -36,6 +37,7 @@ function getRepsProgress({ timer, phase, count, left }) {
 
 export function App() {
   const muted = useSyncExternalStore(Audio.subscribe, Audio.isMuted);
+  const [vibration, setVibration] = useState(() => localStorage.getItem(VIBRATION_KEY) === "true");
   const initialStateRef = useRef(null);
   if (!initialStateRef.current) initialStateRef.current = loadInitialState();
 
@@ -314,7 +316,7 @@ export function App() {
     setRunning(true);
     setCount(0);
     if (android) {
-      android.start(nextTimer.hold, nextTimer.rest, nextTimer.reps, countdown, muted);
+      android.start(nextTimer.hold, nextTimer.rest, nextTimer.reps, countdown, muted, vibration);
       return;
     }
     clearPreStartTimers();
@@ -413,6 +415,34 @@ export function App() {
             )}
           </svg>
         </button>
+
+        {android && (
+          <button
+            className="vibration-button"
+            type="button"
+            aria-label="Vibrate"
+            aria-pressed={vibration}
+            title={vibration ? "Disable vibration" : "Enable vibration"}
+            onClick={() => {
+              setVibration(!vibration);
+              localStorage.setItem(VIBRATION_KEY, String(!vibration));
+              android.setVibration(!vibration);
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <rect x="8" y="4" width="8" height="16" rx="2" />
+              <path d="M4.5 8v8M1 10v4M19.5 8v8M23 10v4" />
+              {!vibration && <path d="M2 2l20 20" />}
+            </svg>
+          </button>
+        )}
 
         <DialControl
           id="dialHold"

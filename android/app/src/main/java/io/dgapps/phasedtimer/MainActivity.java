@@ -70,10 +70,10 @@ public class MainActivity extends Activity {
     }
 
     private class Controls {
-        @JavascriptInterface public void start(int hold, int rest, int reps, int countdown, boolean muted) {
+        @JavascriptInterface public void start(int hold, int rest, int reps, int countdown, boolean muted, boolean vibration) {
             startForegroundService(new Intent(MainActivity.this, TimerService.class)
                     .putExtra("hold", hold).putExtra("rest", rest).putExtra("reps", reps)
-                    .putExtra("countdown", countdown).putExtra("muted", muted));
+                    .putExtra("countdown", countdown).putExtra("muted", muted).putExtra("vibration", vibration));
         }
 
         @JavascriptInterface public void stop() {
@@ -83,5 +83,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void sync() { runOnUiThread(TimerService::sync); }
         @JavascriptInterface public void setHold(int seconds) { runOnUiThread(() -> TimerService.setHold(seconds)); }
         @JavascriptInterface public void setMuted(boolean muted) { runOnUiThread(() -> TimerService.setMuted(muted)); }
+        @JavascriptInterface public void setVibration(boolean enabled) { runOnUiThread(() -> TimerService.setVibration(enabled)); }
     }
 }
