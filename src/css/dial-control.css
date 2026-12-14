@@ -1,33 +1,25 @@
 .dial-control {
+  container-type: size;
   display: grid;
-  justify-items: center;
-  gap: 0;
+  place-items: center;
 
-  &:nth-of-type(1) {
-    grid-area: hold;
-  }
-
-  &:nth-of-type(2) {
-    grid-area: rest;
-  }
-
-  &:nth-of-type(3) {
-    grid-area: reps;
+  .dial,
+  .buttons {
+    grid-area: 1 / 1;
   }
 
   .dial {
     --dial-color: var(--dial-hold);
-    --dial-faded-color: rgba(52, 211, 153, 0.28);
-    --dial-current-color: var(--dial-color);
     --progress: 1;
     position: relative;
-    width: 112px;
+    width: clamp(112px, 100cqh, 174px);
+    container-type: inline-size;
     aspect-ratio: 1;
     display: grid;
     place-items: center;
     border-radius: 999px;
     background: conic-gradient(
-      var(--dial-current-color) calc(var(--progress) * 1turn),
+      var(--dial-color) calc(var(--progress) * 1turn),
       var(--track-faded) 0turn
     );
     transform: scaleX(-1);
@@ -54,7 +46,7 @@
       }
 
       label {
-        font-size: 12px;
+        font-size: clamp(12px, 10cqw, 16px);
         font-weight: 500;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -71,7 +63,7 @@
         .infinity-symbol {
           pointer-events: none;
           color: var(--text);
-          font-size: 31px;
+          font-size: 28cqw;
           line-height: 1;
         }
 
@@ -87,7 +79,7 @@
         background: transparent;
         color: var(--text);
         outline: none;
-        font-size: 31px;
+        font-size: 28cqw;
         line-height: 1;
         font-weight: 500;
         letter-spacing: -0.05em;
@@ -110,7 +102,7 @@
       }
 
       .field-unit {
-        font-size: 12px;
+        font-size: clamp(12px, 10cqw, 16px);
         margin-top: -3px;
         color: color-mix(in srgb, var(--muted) 88%, var(--text));
         opacity: 0.6;
@@ -120,44 +112,36 @@
 
   #dialHold {
     --dial-color: var(--dial-hold);
-    --dial-faded-color: rgba(52, 211, 153, 0.28);
   }
 
   #dialRest {
     --dial-color: var(--dial-rest);
-    --dial-faded-color: rgba(129, 140, 248, 0.28);
   }
 
   #dialReps {
     --dial-color: var(--dial-reps);
-    --dial-faded-color: rgba(96, 165, 250, 0.28);
   }
 
   .buttons {
-    width: 102px;
+    width: 100%;
+    padding-inline: 4cqw;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: -7px;
   }
 
   .step-button {
-    min-width: 40px;
-    min-height: 40px;
+    width: 48px;
+    height: 48px;
     padding: 0;
     border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: #c7d2fe;
+    border-radius: 50%;
+    background: rgb(148 163 199 / 8%);
+    color: var(--muted);
     font-size: 28px;
     line-height: 1;
-    opacity: 0.7;
+    &:focus-visible {
+      outline: 2px solid var(--text);
+    }
   }
-}
-
-body[data-phase="hold"] #dialHold,
-body[data-phase="rest"] #dialRest,
-body[data-phase="hold"] #dialReps,
-body[data-phase="rest"] #dialReps {
-  --dial-current-color: var(--dial-color);
 }

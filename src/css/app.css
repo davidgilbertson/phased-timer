@@ -47,89 +47,60 @@
   position: relative;
   z-index: 1;
   width: min(100%, 452px);
-  height: clamp(650px, var(--viewport-height), 800px);
+  height: min(var(--viewport-height), 820px);
   margin-block: auto;
-  padding: 0;
+  padding: 12px;
   display: grid;
-  grid-template-areas:
-    "."
-    "title"
-    "."
-    "hold"
-    "."
-    "rest"
-    "."
-    "reps"
-    "."
-    "button"
-    "."
-    "saved";
-  grid-template-rows:
-    1fr max-content
-    2fr max-content
-    1fr max-content
-    1fr max-content
-    2fr max-content
-    1fr max-content;
-  justify-items: center;
+  grid-template-columns: 100%;
+  grid-template-rows: repeat(3, minmax(112px, 1fr)) auto auto;
+  gap: 12px;
+}
 
-  h1 {
-    grid-area: title;
-    margin: 0;
-    font-size: 22px;
-    letter-spacing: 1px;
-    padding: 4px 0 0;
-    text-align: center;
-    font-weight: 400;
+.actions {
+  display: grid;
+  grid-template-columns: 48px 48px 1fr 48px 48px;
+  align-items: center;
+
+  .mute-button:has(+ .toggle-button) {
+    grid-column: span 2;
+    justify-self: center;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    background: transparent;
+
+    &:focus-visible {
+      outline: 2px solid var(--text);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
   }
 
   .toggle-button {
-    grid-area: button;
-    width: calc(100% * 2 / 3);
-    max-width: 280px;
+    min-height: 54px;
+    margin-inline: 4px;
+    border-radius: 14px;
+    color: #060816;
+    font-weight: 500;
 
     &.start {
-      color: white;
       background: var(--dial-hold);
     }
 
     &.stop {
-      color: #ffe4e6;
       background: var(--dial-rest);
-    }
-  }
-
-  .mute-button,
-  .vibration-button {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    min-height: 30px;
-    padding: 3px;
-    color: color-mix(in srgb, var(--muted) 88%, var(--text));
-    background: transparent;
-    opacity: 0.5;
-
-    &.vibration-button {
-      top: 46px;
-    }
-
-    svg {
-      display: block;
-      width: 18px;
-      height: 18px;
-    }
-
-    &:hover {
-      opacity: 0.8;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--muted);
-      outline-offset: 2px;
     }
   }
 }

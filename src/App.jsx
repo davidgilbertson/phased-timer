@@ -4,6 +4,7 @@ import { Audio, tripleStopBeep } from "./audio.js";
 import { ConfirmPanel } from "./ConfirmPanel.jsx";
 import { DialControl } from "./DialControl.jsx";
 import { SavedTimers } from "./SavedTimers.jsx";
+import { SettingsIcon } from "./SettingsIcon.jsx";
 import { SettingsPanel } from "./SettingsPanel.jsx";
 import {
   countdownSec,
@@ -104,7 +105,6 @@ export function App() {
 
   useEffect(() => {
     phaseRef.current = phase;
-    document.body.dataset.phase = phase;
   }, [phase]);
 
   useEffect(() => {
@@ -119,10 +119,6 @@ export function App() {
     countdownRef.current = countdown;
     saveCountdown(countdown);
   }, [countdown]);
-
-  useEffect(() => {
-    document.body.classList.toggle("timer-running", running);
-  }, [running]);
 
   useEffect(() => {
     if (android) {
@@ -386,64 +382,6 @@ export function App() {
         <div className={`update-banner ${banner.className}`.trim()}>{banner.body}</div>
       )}
       <div className="app">
-        <h1>Phased Timer</h1>
-        <button
-          className="mute-button"
-          type="button"
-          aria-label={muted ? "Unmute audio" : "Mute audio"}
-          title={muted ? "Unmute audio" : "Mute audio"}
-          onClick={() => Audio.setMuted(!Audio.isMuted())}
-          data-muted={muted}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M11 2 5 8H2v8h3l6 6V2Z" />
-            {muted ? (
-              <path d="m16 9 6 6m0-6-6 6" />
-            ) : (
-              <>
-                <path d="M15 7a7 7 0 0 1 0 10" />
-                <path d="M18 2a14 14 0 0 1 0 20" />
-              </>
-            )}
-          </svg>
-        </button>
-
-        {android && (
-          <button
-            className="vibration-button"
-            type="button"
-            aria-label="Vibrate"
-            aria-pressed={vibration}
-            title={vibration ? "Disable vibration" : "Enable vibration"}
-            onClick={() => {
-              setVibration(!vibration);
-              localStorage.setItem(VIBRATION_KEY, String(!vibration));
-              android.setVibration(!vibration);
-            }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <rect x="8" y="4" width="8" height="16" rx="2" />
-              <path d="M4.5 8v8M1 10v4M19.5 8v8M23 10v4" />
-              {!vibration && <path d="M2 2l20 20" />}
-            </svg>
-          </button>
-        )}
-
         <DialControl
           id="dialHold"
           label="Hold"
@@ -477,25 +415,107 @@ export function App() {
           onStep={(delta) => updateTimer({ reps: timer.reps + delta })}
         />
 
-        <button
-          className={`toggle-button ${running ? "stop" : "start"}`}
-          type="button"
-          onClick={running ? stop : start}
-        >
-          {running ? "Stop" : "Start"}
-        </button>
-
         <SavedTimers
           savedTimers={savedTimers}
           selectedSavedTimerIndex={selectedSavedTimerIndex}
           running={running}
           timer={timer}
           onSelectTimer={persistTimer}
-          onToggleSavedTimer={toggleSavedTimer}
           onUpdateSavedTimers={updateSavedTimers}
-          onOpenSettings={() => setSettingsOpen(true)}
           setConfirmPanel={setConfirmPanel}
         />
+        <div className="actions">
+          <button
+            className="mute-button"
+            type="button"
+            aria-label={muted ? "Unmute audio" : "Mute audio"}
+            title={muted ? "Unmute audio" : "Mute audio"}
+            onClick={() => Audio.setMuted(!Audio.isMuted())}
+            data-muted={muted}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M11 2 5 8H2v8h3l6 6V2Z" />
+              {muted ? (
+                <path d="m16 9 6 6m0-6-6 6" />
+              ) : (
+                <>
+                  <path d="M15 7a7 7 0 0 1 0 10" />
+                  <path d="M18 2a14 14 0 0 1 0 20" />
+                </>
+              )}
+            </svg>
+          </button>
+
+          {android && (
+            <button
+              className="vibration-button"
+              type="button"
+              aria-label="Vibrate"
+              aria-pressed={vibration}
+              title={vibration ? "Disable vibration" : "Enable vibration"}
+              onClick={() => {
+                setVibration(!vibration);
+                localStorage.setItem(VIBRATION_KEY, String(!vibration));
+                android.setVibration(!vibration);
+              }}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <rect x="8" y="4" width="8" height="16" rx="2" />
+                <path d="M4.5 8v8M1 10v4M19.5 8v8M23 10v4" />
+                {!vibration && <path d="M2 2l20 20" />}
+              </svg>
+            </button>
+          )}
+
+          <button
+            className={`toggle-button ${running ? "stop" : "start"}`}
+            type="button"
+            onClick={running ? stop : start}
+          >
+            {running ? "Stop" : "Start"}
+          </button>
+
+          <button
+            type="button"
+            disabled={running}
+            aria-label={selectedSavedTimerIndex === -1 ? "Save timer" : "Unsave timer"}
+            title={selectedSavedTimerIndex === -1 ? "Save timer" : "Unsave timer"}
+            onClick={toggleSavedTimer}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill={selectedSavedTimerIndex === -1 ? "none" : "currentColor"}
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label="Open settings"
+            title="Settings"
+            onClick={() => setSettingsOpen(true)}
+          >
+            <SettingsIcon />
+          </button>
+        </div>
       </div>
       <SettingsPanel
         open={settingsOpen}
