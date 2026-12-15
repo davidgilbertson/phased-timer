@@ -48,6 +48,7 @@ body {
 
 .step-button,
 .step-control button {
+  -webkit-tap-highlight-color: transparent;
   user-select: none;
   touch-action: none;
 }

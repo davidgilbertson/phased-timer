@@ -29,6 +29,10 @@ test("Touch holds repeat at a steady pace and stop on release or slide-off", asy
     session.send("Input.dispatchTouchEvent", { type, touchPoints });
   async function press(label) {
     const button = page.getByLabel(label);
+    assert.equal(
+      await button.evaluate((node) => getComputedStyle(node).webkitTapHighlightColor),
+      "rgba(0, 0, 0, 0)",
+    );
     const { x, y, width, height } = await button.boundingBox();
     await touch("touchStart", { x: x + width / 2, y: y + height / 2 });
   }
