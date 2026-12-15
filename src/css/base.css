@@ -46,6 +46,12 @@ body {
   display: contents;
 }
 
+.step-button,
+.step-control button {
+  user-select: none;
+  touch-action: none;
+}
+
 button {
   appearance: none;
   border: none;

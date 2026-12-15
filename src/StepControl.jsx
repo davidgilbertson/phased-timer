@@ -1,3 +1,5 @@
+import { RepeatButton } from "./RepeatButton.jsx";
+
 export function StepControl({
   value,
   onDecrement,
@@ -10,8 +12,7 @@ export function StepControl({
 }) {
   return (
     <div className="step-control">
-      <button
-        type="button"
+      <RepeatButton
         onClick={onDecrement}
         disabled={decrementDisabled}
         aria-label={decrementAriaLabel}
@@ -19,13 +20,12 @@ export function StepControl({
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12h14" />
         </svg>
-      </button>
+      </RepeatButton>
       <div className="value">
         <span>{value}</span>
         {units && <span className="units">{units}</span>}
       </div>
-      <button
-        type="button"
+      <RepeatButton
         onClick={onIncrement}
         disabled={incrementDisabled}
         aria-label={incrementAriaLabel}
@@ -34,7 +34,7 @@ export function StepControl({
           <path d="M12 5v14" />
           <path d="M5 12h14" />
         </svg>
-      </button>
+      </RepeatButton>
     </div>
   );
 }

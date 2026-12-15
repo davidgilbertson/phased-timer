@@ -19,6 +19,50 @@ async function openPage(t) {
   return page;
 }
 
+test("Touch holds repeat at a steady pace and stop on release or slide-off", async (t) => {
+  const page = await openPage(t);
+  await page.clock.install({ time: 0 });
+  await page.goto("https://timer.test");
+  await page.clock.pauseAt(10000);
+  const session = await page.context().newCDPSession(page);
+  const touch = (type, ...touchPoints) =>
+    session.send("Input.dispatchTouchEvent", { type, touchPoints });
+  async function press(label) {
+    const button = page.getByLabel(label);
+    const { x, y, width, height } = await button.boundingBox();
+    await touch("touchStart", { x: x + width / 2, y: y + height / 2 });
+  }
+  const hold = page.getByLabel("Hold", { exact: true });
+  await press("Increase hold");
+  await page.clock.runFor(399);
+  assert.equal(await hold.inputValue(), "16");
+  await page.clock.runFor(302);
+  assert.equal(await hold.inputValue(), "19");
+  await touch("touchEnd");
+  await page.clock.runFor(500);
+  assert.equal(await hold.inputValue(), "19");
+  assert.equal(await page.evaluate(() => getSelection().toString()), "");
+  await press("Decrease hold");
+  await page.clock.runFor(560);
+  await touch("touchMove", { x: 5, y: 5 });
+  await page.clock.runFor(500);
+  await touch("touchEnd");
+  assert.equal(await hold.inputValue(), "16");
+  await press("Increase hold");
+  await touch("touchEnd");
+  assert.equal(await hold.inputValue(), "17");
+  await hold.fill("30");
+  await page.getByLabel("Increase hold").click();
+  assert.equal(await hold.inputValue(), "31");
+  await page.getByLabel("Decrease hold").press("Enter");
+  assert.equal(await hold.inputValue(), "30");
+  await page.getByLabel("Open settings").click();
+  await press("Decrease countdown");
+  await page.clock.runFor(1200);
+  await touch("touchEnd");
+  assert.equal(await page.locator(".step-control .value").innerText(), "0");
+});
+
 test("Countdown edits during a run apply to the next start, and the setup can be saved and copied", async (t) => {
   const page = await openPage(t);
   await page.addInitScript(() => {

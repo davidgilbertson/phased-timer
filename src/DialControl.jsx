@@ -1,3 +1,4 @@
+import { RepeatButton } from "./RepeatButton.jsx";
 import { useState } from "react";
 
 export function DialControl({
@@ -46,22 +47,20 @@ export function DialControl({
         </div>
       </div>
       <div className="buttons">
-        <button
+        <RepeatButton
           className="step-button"
-          type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
           onClick={() => onChange(value - 1)}
         >
           −
-        </button>
-        <button
+        </RepeatButton>
+        <RepeatButton
           className="step-button"
-          type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
           onClick={() => onChange(value + 1)}
         >
           +
-        </button>
+        </RepeatButton>
       </div>
     </div>
   );
