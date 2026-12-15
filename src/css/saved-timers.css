@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 12px 8px;
 
   &:has(> :nth-child(4):last-child) {
     .pill {
@@ -13,7 +13,7 @@
   .pill {
     flex: 0 0 calc((100% - 16px) / 3);
     white-space: nowrap;
-    min-height: 44px;
+    min-height: 48px;
     padding: 6px 3px;
     font-size: 16px;
     border: 1px solid transparent;

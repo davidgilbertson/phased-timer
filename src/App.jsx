@@ -45,6 +45,7 @@ export function App() {
   const [countdown, setCountdown] = useState(initialStateRef.current.countdown);
   const [savedTimers, setSavedTimers] = useState(initialStateRef.current.savedTimers);
   const [running, setRunning] = useState(false);
+  const [finished, setFinished] = useState(false);
   const [phase, setPhase] = useState("idle");
   const [count, setCount] = useState(0);
   const [switchDeadline, setSwitchDeadline] = useState(null);
@@ -128,7 +129,7 @@ export function App() {
         setNow(now);
         setSwitchDeadline(duration ? now + remaining : null);
         if (flash) {
-          if (phase === "idle") flashBackground("var(--dial-reps)", 2100);
+          if (phase === "idle") flashFinish(2100);
           else flashBackground(`var(--dial-${phase})`);
         }
       };
@@ -245,6 +246,11 @@ export function App() {
     preStartBeepsRef.current = [];
   }
 
+  function flashFinish(holdMs) {
+    setFinished(true);
+    flashBackground("var(--dial-reps)", holdMs);
+  }
+
   function flashBackground(color, holdMs = 200) {
     backgroundFlashRef.current.style.setProperty("--flash-color", color);
     if (backgroundFlashAnimationRef.current) backgroundFlashAnimationRef.current.cancel();
@@ -263,6 +269,7 @@ export function App() {
     backgroundFlashAnimationRef.current.addEventListener(
       "finish",
       () => {
+        setFinished(false);
         backgroundFlashAnimationRef.current = null;
       },
       { once: true },
@@ -298,7 +305,7 @@ export function App() {
     if (timerRef.current.reps !== 0 && countRef.current >= timerRef.current.reps) {
       const finalFlashHoldMs = tripleStopBeep() * 1000;
       stop();
-      flashBackground("var(--dial-reps)", finalFlashHoldMs);
+      flashFinish(finalFlashHoldMs);
     } else if (phaseRef.current === "hold") {
       if (timerRef.current.rest === 0) {
         Audio.presetBeep(7);
@@ -314,6 +321,7 @@ export function App() {
 
   function start() {
     if (runningRef.current) return;
+    setFinished(false);
     const nextTimer = normalizeTimer(timerRef.current);
     persistTimer(nextTimer);
     setRunning(true);
@@ -483,7 +491,7 @@ export function App() {
           )}
 
           <button
-            className={`toggle-button ${running ? "stop" : "start"}`}
+            className={`toggle-button ${running ? "stop" : finished ? "finished" : "start"}`}
             type="button"
             onClick={running ? stop : start}
           >

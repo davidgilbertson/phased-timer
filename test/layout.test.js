@@ -90,6 +90,31 @@ test("Live edits and presets keep elapsed seconds and completed reps", async (t)
   assert.deepEqual(await values(), [31, 2, 3]);
 });
 
+test("Start turns white only during the blue finish flash", async (t) => {
+  const page = await openPage(t);
+  await page.addInitScript(() => {
+    window.PhasedTimer = { sync() {} };
+  });
+  await page.goto("https://timer.test");
+  const button = page.locator(".toggle-button");
+  const color = () => button.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const green = await color();
+  await page.evaluate(() => window.onTimerState("hold", 1, 1000, 900, false));
+  await page.getByText("Stop", { exact: true }).waitFor();
+  await page.evaluate(() => window.onTimerState("idle", 0, 0, 0, true));
+  await page.getByText("Start", { exact: true }).waitFor();
+  await button.evaluate((node) =>
+    Promise.all(node.getAnimations().map((animation) => animation.finished)),
+  );
+  assert.equal(await color(), "rgb(255, 255, 255)");
+  await page.locator(".background-flash").evaluate((node) => node.getAnimations()[0].finish());
+  await page.waitForFunction(
+    (expected) =>
+      getComputedStyle(document.querySelector(".toggle-button")).backgroundColor === expected,
+    green,
+  );
+});
+
 test("Dials stay aligned and saved timers fit above the controls", async (t) => {
   const page = await openPage(t);
   await page.addInitScript(() => {
@@ -114,6 +139,7 @@ test("Dials stay aligned and saved timers fit above the controls", async (t) => 
         .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
       assert.equal(dials.length, 3);
       assert.equal(new Set(dials).size, 1);
+      assert.ok(dials[0] <= 166);
       assert.ok(
         await page.locator(".app button").evaluateAll((nodes) =>
           nodes.every((node) => {
