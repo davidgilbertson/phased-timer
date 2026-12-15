@@ -20,8 +20,8 @@ export function RepeatButton({ onClick, ...props }) {
     // Touch captures the pointer by default, preventing pointerleave on slide-off.
     event.target.releasePointerCapture(event.pointerId);
     const button = event.currentTarget;
-    // Let React commit the input's blur update before stepping the typed value.
-    button.focus({ preventScroll: true });
+    // Commit typed edits without forcing a keyboard focus ring on touch.
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     queueMicrotask(() => button.click());
 
     function repeat() {

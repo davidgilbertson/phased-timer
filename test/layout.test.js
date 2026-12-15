@@ -1,14 +1,15 @@
 import { build } from "vite";
 import { chromium } from "playwright-core";
+import sharp from "sharp";
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
 
 before(() => build({ logLevel: "error" }));
 
-async function openPage(t) {
+async function openPage(t, options) {
   const browser = await chromium.launch({ channel: "chrome" });
   t.after(() => browser.close());
-  const page = await browser.newPage({ serviceWorkers: "block" });
+  const page = await browser.newPage({ serviceWorkers: "block", ...options });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "timer.test") return route.abort();
@@ -18,6 +19,36 @@ async function openPage(t) {
   });
   return page;
 }
+
+test("Dial buttons return to their original appearance after a touch", async (t) => {
+  const page = await openPage(t, {
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 412, height: 804 },
+  });
+  await page.goto("https://timer.test");
+  const buttons = page.locator(".step-button");
+  assert.equal(await buttons.count(), 6);
+  for (const button of await buttons.all()) {
+    const { x, y, width, height } = await button.boundingBox();
+    // Include the area outside the button where focus rings and shadows appear.
+    const clip = { x: x - 5, y: y - 5, width: width + 10, height: height + 10 };
+    const pixels = async () =>
+      sharp(await page.screenshot({ clip }))
+        .raw()
+        .toBuffer();
+    const before = await pixels();
+    await button.tap();
+    // Wait for Chrome's touch feedback and the release transition to settle.
+    await page.waitForTimeout(400);
+    const after = await pixels();
+    // Chrome can round a colour channel differently after compositing the press animation.
+    assert.ok(
+      before.every((value, i) => Math.abs(value - after[i]) <= 2),
+      await button.getAttribute("aria-label"),
+    );
+  }
+});
 
 test("Touch holds repeat at a steady pace and stop on release or slide-off", async (t) => {
   const page = await openPage(t);
