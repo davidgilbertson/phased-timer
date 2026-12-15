@@ -12,7 +12,8 @@ export function HelpPage() {
           Set hold, rest, and reps, then start. The app counts down first, then alternates hold and
           rest phases until the final rep completes. Set rest to 0 to start the next hold
           immediately. Set reps to 0 for unlimited repeats; press Stop when you are done. While
-          running, the Hold + and − buttons change the duration of upcoming holds.
+          running, edit the time or reps remaining. Adding a second to the current hold or rest also
+          adds a second to future ones. Changes to the start countdown apply next time you start.
         </p>
       </section>
 

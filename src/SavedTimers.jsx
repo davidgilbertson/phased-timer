@@ -7,7 +7,6 @@ const LONG_PRESS_MS = 700;
 export function SavedTimers({
   savedTimers,
   selectedSavedTimerIndex,
-  running,
   timer,
   onSelectTimer,
   onUpdateSavedTimers,
@@ -17,7 +16,6 @@ export function SavedTimers({
   const longPressHandledRef = useRef(false);
 
   function startLongPress(savedTimer, index) {
-    if (running) return;
     longPressHandledRef.current = false;
     longPressTimeoutRef.current = setTimeout(() => {
       const newTimer = timer;
@@ -47,7 +45,6 @@ export function SavedTimers({
       {savedTimers.map((savedTimer, index) => (
         <button
           className={`pill ${index === selectedSavedTimerIndex ? "selected" : ""}`.trim()}
-          disabled={running}
           key={`${timerKey(savedTimer)}-${index}`}
           type="button"
           onPointerDown={() => startLongPress(savedTimer, index)}

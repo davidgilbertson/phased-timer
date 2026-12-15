@@ -81,7 +81,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface public void sync() { runOnUiThread(TimerService::sync); }
-        @JavascriptInterface public void setHold(int seconds) { runOnUiThread(() -> TimerService.setHold(seconds)); }
+        @JavascriptInterface public void update(int hold, int rest, int reps) {
+            runOnUiThread(() -> TimerService.update(hold, rest, reps));
+        }
         @JavascriptInterface public void setMuted(boolean muted) { runOnUiThread(() -> TimerService.setMuted(muted)); }
         @JavascriptInterface public void setVibration(boolean enabled) { runOnUiThread(() -> TimerService.setVibration(enabled)); }
     }

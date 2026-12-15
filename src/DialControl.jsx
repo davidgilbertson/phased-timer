@@ -7,7 +7,6 @@ export function DialControl({
   value,
   progress,
   onChange,
-  onStep,
   min = 1,
   zeroIsInfinity = false,
 }) {
@@ -28,13 +27,12 @@ export function DialControl({
               value={editingValue ?? value}
               inputMode="numeric"
               aria-label={zeroIsInfinity ? "Reps (0 means unlimited)" : undefined}
-              onChange={(event) => {
-                const nextValue = event.target.value;
-                setEditingValue(nextValue);
-                if (nextValue !== "") onChange(nextValue);
+              onChange={(event) => setEditingValue(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
               }}
               onBlur={() => {
-                if (editingValue === "") onChange("");
+                if (editingValue !== null) onChange(editingValue);
                 setEditingValue(null);
               }}
             />
@@ -52,7 +50,7 @@ export function DialControl({
           className="step-button"
           type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
-          onClick={() => onStep(-1)}
+          onClick={() => onChange(value - 1)}
         >
           −
         </button>
@@ -60,7 +58,7 @@ export function DialControl({
           className="step-button"
           type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
-          onClick={() => onStep(1)}
+          onClick={() => onChange(value + 1)}
         >
           +
         </button>

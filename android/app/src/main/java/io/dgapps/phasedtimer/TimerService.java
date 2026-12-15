@@ -80,8 +80,16 @@ public class TimerService extends Service {
         listener.accept("'" + timer.phase + "'," + timer.count + "," + timer.duration + "," + remaining + "," + flash);
     }
 
-    static void setHold(int seconds) {
-        if (active != null) active.timer.hold = seconds;
+    static void update(int hold, int rest, int reps) {
+        if (active == null || active.timer.phase.equals("idle")) return;
+        active.timer.update(hold, rest, reps);
+        active.handler.removeCallbacksAndMessages(null);
+        long remaining = active.timer.deadline - SystemClock.elapsedRealtime();
+        if (remaining <= 0) active.advance();
+        else {
+            active.publish(false);
+            active.handler.postDelayed(active::advance, remaining);
+        }
     }
 
     static void setMuted(boolean muted) {

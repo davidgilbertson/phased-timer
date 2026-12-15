@@ -29,17 +29,34 @@ public class TimerTest {
         timer.advance();
         assertEquals("hold", timer.phase);
         assertEquals(4100, timer.deadline);
-        timer.hold = 5;
-        assertEquals(3000, timer.duration);
-        timer.advance();
-        assertEquals("rest", timer.phase);
+        timer.update(5, 2, 2);
+        assertEquals(5000, timer.duration);
         assertEquals(6100, timer.deadline);
         timer.advance();
+        assertEquals("rest", timer.phase);
+        assertEquals(8100, timer.deadline);
+        timer.update(5, 1, 2);
+        assertEquals(7100, timer.deadline);
+        timer.advance();
         assertEquals("hold", timer.phase);
-        assertEquals(11100, timer.deadline);
+        assertEquals(12100, timer.deadline);
         timer.advance();
         assertEquals("idle", timer.phase);
-        assertEquals(11100, timer.deadline);
+        assertEquals(12100, timer.deadline);
+    }
+
+    @Test public void editsKeepTheCountdownAndCompletedReps() {
+        Timer timer = new Timer(3, 1, 4, 1, 0);
+        timer.advance();
+        timer.update(4, 0, 3);
+        assertEquals(1000, timer.deadline);
+        timer.advance();
+        assertEquals(5000, timer.deadline);
+        timer.advance();
+        assertEquals(2, timer.count);
+        timer.update(4, 0, 1);
+        timer.advance();
+        assertEquals("idle", timer.phase);
     }
 
     @Test public void unlimitedWithoutRestOrCountdown() {

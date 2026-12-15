@@ -1,10 +1,11 @@
 import { build } from "vite";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { before, test } from "node:test";
 
-test("Dials stay aligned and saved timers fit above the controls", async (t) => {
-  await build({ logLevel: "error" });
+before(() => build({ logLevel: "error" }));
+
+async function openPage(t) {
   const browser = await chromium.launch({ channel: "chrome" });
   t.after(() => browser.close());
   const page = await browser.newPage({ serviceWorkers: "block" });
@@ -15,6 +16,82 @@ test("Dials stay aligned and saved timers fit above the controls", async (t) => 
       path: url.pathname === "/" ? "dist/index.html" : "dist" + url.pathname,
     });
   });
+  return page;
+}
+
+test("Countdown edits during a run apply to the next start, and the setup can be saved and copied", async (t) => {
+  const page = await openPage(t);
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => {
+      window.copied = text;
+    };
+  });
+  await page.goto("https://timer.test");
+  const click = (name) => page.getByRole("button", { name, exact: true }).click();
+  await click("Mute audio");
+  await click("Start");
+  await click("Save timer");
+  await click("Open settings");
+  await click("Increase countdown");
+  assert.equal(await page.locator(".step-control .value").innerText(), "4");
+  for (let i = 0; i < 4; i++) await click("Decrease countdown");
+  assert.ok(await page.getByLabel("Decrease countdown").isDisabled());
+  await click("Copy URL");
+  await page.getByText("Copied URL to clipboard").waitFor();
+  assert.equal(
+    await page.evaluate(() => window.copied),
+    "https://timer.test?hold=15&rest=5&reps=5",
+  );
+  await click("Close settings");
+  await click("Stop");
+  await page.reload();
+  await click("Start");
+  await page.waitForFunction(() => document.querySelector("#dialHoldInput").value === "14", null, {
+    timeout: 2500,
+  });
+  await click("Unsave timer");
+  assert.equal(await page.locator(".pill").count(), 0);
+});
+
+test("Live edits and presets keep elapsed seconds and completed reps", async (t) => {
+  const page = await openPage(t);
+  await page.clock.install({ time: 0 });
+  await page.addInitScript(() => {
+    localStorage.setItem("chime_countdown", "0");
+    localStorage.setItem("phased_timer_muted", "true");
+  });
+  await page.goto("https://timer.test?hold=30&rest=5&reps=4");
+  await page.clock.pauseAt(10000);
+  const click = (name) => page.getByRole("button", { name, exact: true }).click();
+  const values = () =>
+    page.locator(".dial input").evaluateAll((inputs) => inputs.map((input) => Number(input.value)));
+  await click("Start");
+  await page.clock.runFor(100);
+  await page.clock.fastForward(20000);
+  assert.deepEqual(await values(), [10, 5, 4]);
+  await click("Increase hold");
+  assert.deepEqual(await values(), [11, 5, 4]);
+  await page.locator(".pill").click();
+  assert.deepEqual(await values(), [10, 5, 4]);
+  await click("Increase hold");
+  await page.clock.fastForward(11000);
+  await page.clock.runFor(50);
+  assert.deepEqual(await values(), [31, 5, 3]);
+  await click("Decrease rest");
+  await click("Decrease reps");
+  assert.deepEqual(await values(), [31, 4, 2]);
+  const rest = page.getByLabel("Rest", { exact: true });
+  await rest.fill("2");
+  await rest.press("Enter");
+  await page.clock.fastForward(2100);
+  await page.clock.runFor(50);
+  assert.deepEqual(await values(), [31, 2, 2]);
+  await click("Stop");
+  assert.deepEqual(await values(), [31, 2, 3]);
+});
+
+test("Dials stay aligned and saved timers fit above the controls", async (t) => {
+  const page = await openPage(t);
   await page.addInitScript(() => {
     if (innerWidth < 600) window.PhasedTimer = { sync() {} };
   });

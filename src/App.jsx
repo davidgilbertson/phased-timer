@@ -7,7 +7,6 @@ import { SavedTimers } from "./SavedTimers.jsx";
 import { SettingsIcon } from "./SettingsIcon.jsx";
 import { SettingsPanel } from "./SettingsPanel.jsx";
 import {
-  countdownSec,
   loadInitialState,
   normalizeTimer,
   saveCountdown,
@@ -65,7 +64,6 @@ export function App() {
   const phaseDurationRef = useRef(0);
   const countRef = useRef(count);
   const timerRef = useRef(timer);
-  const countdownRef = useRef(countdown);
   const bannerTimeoutRef = useRef(null);
 
   const selectedSavedTimerIndex = useMemo(() => {
@@ -73,6 +71,7 @@ export function App() {
     return savedTimers.findIndex((savedTimer) => timerKey(savedTimer) === key);
   }, [savedTimers, timer]);
 
+  const completedRounds = phase === "rest" ? count : phase === "hold" ? count - 1 : 0;
   const display = useMemo(() => {
     if (!running || phase === "idle" || switchDeadline == null) {
       return {
@@ -85,19 +84,18 @@ export function App() {
       };
     }
 
-    const restDuration = timer.rest * 1000;
     const left = Math.max(0, switchDeadline - now);
-    const completedRounds = phase === "rest" ? count : Math.max(0, count - 1);
+    const progress = phaseDurationRef.current ? left / phaseDurationRef.current : 0;
 
     return {
       holdValue: phase === "hold" ? Math.ceil(left / 1000) : timer.hold,
       restValue: phase === "rest" ? Math.ceil(left / 1000) : timer.rest,
-      repsValue: timer.reps === 0 ? 0 : timer.reps - completedRounds,
-      holdProgress: phase === "hold" ? left / phaseDurationRef.current : 0,
-      restProgress: phase === "rest" ? left / restDuration : 1,
+      repsValue: timer.reps === 0 ? 0 : Math.max(1, timer.reps - completedRounds),
+      holdProgress: phase === "hold" ? progress : 0,
+      restProgress: phase === "rest" ? progress : 1,
       repsProgress: timer.reps === 0 ? 1 : getRepsProgress({ timer, phase, count, left }),
     };
-  }, [count, now, phase, running, switchDeadline, timer]);
+  }, [completedRounds, count, now, phase, running, switchDeadline, timer]);
 
   useEffect(() => {
     runningRef.current = running;
@@ -116,7 +114,6 @@ export function App() {
   }, [timer]);
 
   useEffect(() => {
-    countdownRef.current = countdown;
     saveCountdown(countdown);
   }, [countdown]);
 
@@ -198,29 +195,39 @@ export function App() {
     saveCurrentDurations(nextTimer);
   }
 
-  function updateTimer(partialTimer) {
-    if (runningRef.current) return;
-    persistTimer(normalizeTimer({ ...timerRef.current, ...partialTimer }));
+  function updateTimer(nextTimer) {
+    persistTimer(nextTimer);
+    if (!running) return;
+    if (android) {
+      android.update(nextTimer.hold, nextTimer.rest, nextTimer.reps);
+      return;
+    }
+    if (switchDeadline == null) return;
+    const duration = nextTimer[phase] * 1000;
+    const deadline = switchDeadline + duration - phaseDurationRef.current;
+    phaseDurationRef.current = duration;
+    setSwitchDeadline(deadline);
+    clearTimeout(pendingTimeoutRef.current);
+    pendingTimeoutRef.current = setTimeout(
+      handleDeadline,
+      Math.max(0, deadline - performance.now()),
+    );
   }
 
-  function stepHold(delta) {
-    const nextTimer = normalizeTimer({ ...timerRef.current, hold: timerRef.current.hold + delta });
-    if (nextTimer.hold === timerRef.current.hold) return;
-    persistTimer(nextTimer);
-    if (runningRef.current) {
-      android?.setHold(nextTimer.hold);
-      showBanner(`Next hold: ${nextTimer.hold} seconds`);
+  function editDial(field, value) {
+    // The active dial shows what remains. Keep time and reps already completed.
+    let total = Number(value);
+    if (field === "reps" && total > 0) {
+      total += completedRounds;
+    } else if (field === phase) {
+      total += timer[field] - display[field + "Value"];
     }
+    updateTimer(normalizeTimer({ ...timerRef.current, [field]: total }));
   }
 
   function updateSavedTimers(nextSavedTimers) {
     setSavedTimers(nextSavedTimers);
     saveSavedTimers(nextSavedTimers);
-  }
-
-  function updateCountdown(nextCountdown) {
-    if (runningRef.current) return;
-    setCountdown(countdownSec(nextCountdown));
   }
 
   function showBanner(body, className = "") {
@@ -288,12 +295,12 @@ export function App() {
 
   function handleDeadline() {
     if (!runningRef.current) return;
-    if (phaseRef.current === "hold") {
-      if (timerRef.current.reps !== 0 && countRef.current >= timerRef.current.reps) {
-        const finalFlashHoldMs = tripleStopBeep() * 1000;
-        stop();
-        flashBackground("var(--dial-reps)", finalFlashHoldMs);
-      } else if (timerRef.current.rest === 0) {
+    if (timerRef.current.reps !== 0 && countRef.current >= timerRef.current.reps) {
+      const finalFlashHoldMs = tripleStopBeep() * 1000;
+      stop();
+      flashBackground("var(--dial-reps)", finalFlashHoldMs);
+    } else if (phaseRef.current === "hold") {
+      if (timerRef.current.rest === 0) {
         Audio.presetBeep(7);
         startHoldPhase();
       } else {
@@ -316,19 +323,18 @@ export function App() {
       return;
     }
     clearPreStartTimers();
-    const countdownSeconds = countdownRef.current;
     const short = 0.2;
-    for (let i = 0; i < countdownSeconds; i++) {
+    for (let i = 0; i < countdown; i++) {
       preStartBeepsRef.current.push(Audio.presetBeep(2, short, i));
     }
-    preStartBeepsRef.current.push(Audio.presetBeep(7, 0.7, countdownSeconds));
+    preStartBeepsRef.current.push(Audio.presetBeep(7, 0.7, countdown));
     preStartTimersRef.current.push(
       setTimeout(() => {
         if (!runningRef.current) return;
         preStartBeepsRef.current = [];
         clearPreStartTimers();
         startHoldPhase();
-      }, countdownSeconds * 1000),
+      }, countdown * 1000),
     );
   }
 
@@ -349,7 +355,6 @@ export function App() {
   }
 
   function toggleSavedTimer() {
-    if (running) return;
     if (selectedSavedTimerIndex === -1) {
       updateSavedTimers(saveTimerIfMissing(savedTimers, timer));
     } else {
@@ -358,7 +363,6 @@ export function App() {
   }
 
   async function copyTimerUrl() {
-    if (running) return;
     const params = new URLSearchParams({
       hold: timer.hold,
       rest: timer.rest,
@@ -388,8 +392,7 @@ export function App() {
           unit="seconds"
           value={display.holdValue}
           progress={display.holdProgress}
-          onChange={(value) => updateTimer({ hold: value })}
-          onStep={stepHold}
+          onChange={(value) => editDial("hold", value)}
         />
 
         <DialControl
@@ -399,8 +402,7 @@ export function App() {
           min={0}
           value={display.restValue}
           progress={display.restProgress}
-          onChange={(value) => updateTimer({ rest: value })}
-          onStep={(delta) => updateTimer({ rest: timer.rest + delta })}
+          onChange={(value) => editDial("rest", value)}
         />
 
         <DialControl
@@ -411,16 +413,14 @@ export function App() {
           zeroIsInfinity
           value={display.repsValue}
           progress={display.repsProgress}
-          onChange={(value) => updateTimer({ reps: value })}
-          onStep={(delta) => updateTimer({ reps: timer.reps + delta })}
+          onChange={(value) => editDial("reps", value)}
         />
 
         <SavedTimers
           savedTimers={savedTimers}
           selectedSavedTimerIndex={selectedSavedTimerIndex}
-          running={running}
           timer={timer}
-          onSelectTimer={persistTimer}
+          onSelectTimer={updateTimer}
           onUpdateSavedTimers={updateSavedTimers}
           setConfirmPanel={setConfirmPanel}
         />
@@ -492,7 +492,6 @@ export function App() {
 
           <button
             type="button"
-            disabled={running}
             aria-label={selectedSavedTimerIndex === -1 ? "Save timer" : "Unsave timer"}
             title={selectedSavedTimerIndex === -1 ? "Save timer" : "Unsave timer"}
             onClick={toggleSavedTimer}
@@ -521,7 +520,7 @@ export function App() {
         open={settingsOpen}
         banner={banner}
         countdown={countdown}
-        onCountdownChange={updateCountdown}
+        onCountdownChange={setCountdown}
         onCopyUrl={copyTimerUrl}
         onClose={() => setSettingsOpen(false)}
       />

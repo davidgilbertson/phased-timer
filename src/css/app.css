@@ -75,11 +75,6 @@
     &:focus-visible {
       outline: 2px solid var(--text);
     }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
   }
 
   svg {

@@ -32,12 +32,7 @@
       outline: 2px solid var(--text);
     }
 
-    &:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-
-    &:not(:disabled):active {
+    &:active {
       transform: none;
     }
   }
