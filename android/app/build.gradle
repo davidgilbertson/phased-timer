@@ -7,7 +7,7 @@ android {
         applicationId 'io.dgapps.phasedtimer'
         minSdk 33
         targetSdk 36
-        versionCode 1
+        versionCode = (System.currentTimeMillis().intdiv(1000) - 1735689600).toInteger()
         versionName '1.0'
     }
     buildFeatures { buildConfig true }
@@ -28,7 +28,21 @@ def webBuild = tasks.register('buildWeb', Exec) {
 }
 tasks.named('preBuild').configure { dependsOn webBuild }
 
+androidComponents.onVariants(androidComponents.selector().withBuildType('debug')) { variant ->
+    def manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST.INSTANCE)
+    tasks.withType(Test).configureEach {
+        inputs.file(manifest)
+        doLast {
+            def xml = manifest.get().asFile.text
+            assert xml.contains('io.dgapps.phasedtimer.TimerApplication')
+            assert xml.contains('io.dgapps.cockpit.MANAGE')
+            assert xml.contains('android:name="io.dgapps.cockpit"')
+        }
+    }
+}
+
 dependencies {
+    implementation project(':cockpit-api')
     testImplementation 'junit:junit:4.13.2'
     implementation 'androidx.webkit:webkit:1.18.0'
 }

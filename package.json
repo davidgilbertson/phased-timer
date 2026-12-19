@@ -11,6 +11,7 @@
     "format": "prettier . --write --cache",
     "build": "vite build",
     "build:android": "vite build --outDir android/app/build/web",
+    "deploy:android": "npm run check && android\\gradlew.bat -p android :app:testDebugUnitTest :app:assembleDebug && node ../cockpit/android/publish.js",
     "deploy": "npm run check && wrangler deploy"
   },
   "devDependencies": {

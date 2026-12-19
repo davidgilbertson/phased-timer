@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.media.*;
 import android.os.*;
 import android.util.Log;
+import io.dgapps.cockpit.api.Cockpit;
 import java.util.function.Consumer;
 
 public class TimerService extends Service {
@@ -67,6 +68,10 @@ public class TimerService extends Service {
             }
         }
         handler.postDelayed(this::advance, timer.deadline - SystemClock.elapsedRealtime());
+    }
+
+    static boolean canRestart() {
+        return active == null;
     }
 
     static void sync() {
@@ -148,6 +153,7 @@ public class TimerService extends Service {
         if (wakeLock.isHeld()) wakeLock.release();
         active = null;
         sync();
+        Cockpit.applyUpdate();
         super.onDestroy();
     }
 }

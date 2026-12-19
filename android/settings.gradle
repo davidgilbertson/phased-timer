@@ -7,3 +7,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = 'PhasedTimer'
 include ':app'
+include ':cockpit-api'
+project(':cockpit-api').projectDir = new File(System.getProperty('user.home'), 'dev/cockpit/android/api')
